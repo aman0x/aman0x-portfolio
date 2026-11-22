@@ -1,0 +1,846 @@
+<title>inclue Learning Path</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a book. One page at a time on graph paper, arrows at the bottom to turn,
+   a drawer for contents and glossary. The cover holds the network: one neuron per step. */
+:root {
+  --bg: #eef1f5;
+  --grid: #dde3ea;
+  --panel: #f8fafc;
+  --ink: #1b2433;
+  --muted: #5d6a7c;
+  --line: #c9d2dd;
+  --act: #c8711c;
+  --act-soft: #f6e3cd;
+  --weight: #2a7f86;
+  --weight-soft: #d6ecee;
+  --code-bg: #e7ecf2;
+  --shade: rgba(20, 28, 40, 0.35);
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141d; --grid: #18202c; --panel: #151c27; --ink: #dfe6ef; --muted: #8e9bad;
+    --line: #2a3443; --act: #f0a04b; --act-soft: #3a2a17; --weight: #5cc0c6; --weight-soft: #143034; --code-bg: #0c1118;
+    --shade: rgba(0, 0, 0, 0.55);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141d; --grid: #18202c; --panel: #151c27; --ink: #dfe6ef; --muted: #8e9bad;
+  --line: #2a3443; --act: #f0a04b; --act-soft: #3a2a17; --weight: #5cc0c6; --weight-soft: #143034; --code-bg: #0c1118;
+  --shade: rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font: 15px/1.65 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 110px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mono, code { font-family: var(--f-mono); font-size: 0.9em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+button { font: inherit; color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--weight); outline-offset: 2px; }
+
+/* top bar */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+  background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.topin { max-width: 820px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding-bottom: 10px; }
+.tbtn { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: 500 13px var(--f-mono); white-space: nowrap; }
+.tbtn:hover { border-color: var(--weight); color: var(--weight); }
+.where { flex: 1; min-width: 0; font: 500 13px var(--f-mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.bar { height: 3px; background: var(--line); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
+.bar i { display: block; height: 100%; width: 0; background: var(--act); transition: width .4s; }
+
+/* the page */
+.book { max-width: 820px; margin: 24px auto 0; }
+.page {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: clamp(20px, 5vw, 44px); display: grid; gap: 18px; min-width: 0;
+  box-shadow: 0 1px 0 var(--line), 0 12px 30px -18px var(--shade);
+}
+.page.in-next { animation: inNext .28s ease-out; }
+.page.in-prev { animation: inPrev .28s ease-out; }
+@keyframes inNext { from { opacity: .3; transform: translateX(28px); } }
+@keyframes inPrev { from { opacity: .3; transform: translateX(-28px); } }
+.lead { font-size: 1.08rem; max-width: 64ch; }
+.muted { color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.cards div { border-top: 2px solid var(--weight); padding-top: 8px; min-width: 0; }
+.cards strong { display: block; font-family: var(--f-display); font-size: 1.05rem; }
+.cards span { color: var(--muted); font-size: 14px; }
+.page ol, .page ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 68ch; }
+.sec { display: grid; gap: 6px; min-width: 0; }
+.tag { font: 500 11px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--weight); }
+.check { border-left: 3px solid var(--act); padding: 10px 14px; background: var(--act-soft); border-radius: 0 8px 8px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 12px/1 var(--f-mono); background: var(--weight-soft); color: var(--weight); padding: 6px 8px; border-radius: 6px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 12px/1.4 var(--f-mono); color: var(--muted); }
+.note { font-size: 14px; padding: 10px 12px; border-left: 2px solid var(--weight); background: var(--weight-soft); border-radius: 0 6px 6px 0; }
+.primary { background: var(--act); color: var(--panel); border: 0; border-radius: 10px; padding: 12px 18px; font-weight: 600; cursor: pointer; justify-self: start; }
+.primary:hover { filter: brightness(1.05); }
+.ghost { background: transparent; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 4px 0; justify-self: start; font-size: 13px; }
+.donebadge { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--f-mono); color: var(--act); }
+.donebadge::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--act); box-shadow: 0 0 0 4px var(--act-soft); }
+.actions { display: grid; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+
+/* chapter opener */
+.chnum { font: 700 13px/1 var(--f-mono); color: var(--weight); border: 1.5px solid var(--weight); border-radius: 999px; padding: 6px 10px; justify-self: start; }
+.toc { list-style: none; padding: 0 !important; gap: 0 !important; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; max-width: none !important; }
+.toc button { width: 100%; display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; align-items: center; text-align: left; background: transparent; border: 0; border-top: 1px solid var(--line); padding: 11px 14px; cursor: pointer; }
+.toc li:first-child button { border-top: 0; }
+.toc button:hover { background: var(--bg); }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); }
+.dot.on { background: var(--act); border-color: var(--act); }
+.toc .n { font: 12px var(--f-mono); color: var(--muted); }
+
+/* cover */
+.netbox { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg); }
+#net { display: block; width: 100%; height: 260px; cursor: pointer; }
+.netlabels { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--line); font: 500 11px/1.3 var(--f-mono); color: var(--muted); text-align: center; }
+.netlabels span { padding: 8px 2px; }
+.log { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 500 13px/1.4 var(--f-mono); font-variant-numeric: tabular-nums; }
+.log b { color: var(--act); font-weight: 500; }
+
+/* bottom nav */
+.nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  background: var(--panel); border-top: 1px solid var(--line);
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.navin { max-width: 820px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+.arrow { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 10px 16px; cursor: pointer; font-weight: 600; min-width: 0; }
+.arrow:hover:not(:disabled) { border-color: var(--act); color: var(--act); }
+.arrow:disabled { opacity: .35; cursor: default; }
+.arrow svg { width: 16px; height: 16px; flex: none; }
+.arrow .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; }
+.count { text-align: center; font: 500 12px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* drawer */
+.shade { position: fixed; inset: 0; background: var(--shade); z-index: 20; }
+.drawer {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 21; width: min(380px, 90vw);
+  background: var(--panel); border-right: 1px solid var(--line); display: grid; grid-template-rows: auto auto 1fr;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  transform: translateX(-102%); transition: transform .22s ease-out; visibility: hidden;
+}
+.drawer.open { transform: none; visibility: visible; }
+.dhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 10px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tab { background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 8px 10px; cursor: pointer; font-weight: 600; color: var(--muted); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--act); }
+.dbody { overflow-y: auto; padding-top: 12px; display: grid; align-content: start; gap: 14px; min-height: 0; }
+.cgroup { display: grid; gap: 2px; }
+.cgroup > button.ch { font: 600 14px var(--f-display); text-align: left; background: transparent; border: 0; padding: 6px 4px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+.cgroup > button.ch span { font: 500 11px var(--f-mono); color: var(--muted); }
+.cstep { display: grid; grid-template-columns: 16px 1fr; gap: 10px; align-items: center; text-align: left; background: transparent; border: 0; border-radius: 6px; padding: 6px 8px; cursor: pointer; font-size: 14px; }
+.cstep:hover, .cgroup > button.ch:hover { background: var(--bg); }
+.cstep.here { background: var(--act-soft); }
+.cstep .dot { width: 12px; height: 12px; }
+#gsearch { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+.gl { display: grid; gap: 4px; }
+.gl h3 { font-size: 13px; font-family: var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-top: 6px; }
+.gl dl { margin: 0; display: grid; gap: 8px; }
+.gl dt { font: 600 13px var(--f-mono); color: var(--weight); }
+.gl dd { margin: 0 0 4px; font-size: 14px; }
+.status { font: 12px var(--f-mono); color: var(--muted); text-align: center; margin-top: 12px; }
+@media (max-width: 560px) {
+  #net { height: 200px; }
+  .netlabels { font-size: 9px; }
+  .arrow .lbl { display: none; }
+  .arrow { padding: 12px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .page.in-next, .page.in-prev { animation: none; } .drawer, .bar i { transition: none; } }
+</style>
+
+<header class="top">
+  <div class="topin">
+    <button class="tbtn" id="open-contents" aria-controls="drawer">Contents</button>
+    <span class="where" id="where">Cover</span>
+    <button class="tbtn" id="open-gloss" aria-controls="drawer">Glossary</button>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+</header>
+
+<div class="book"><article class="page" id="page" aria-live="polite"></article><div class="status" id="status">Connecting to saved progress...</div></div>
+
+<nav class="nav" aria-label="Turn pages">
+  <div class="navin">
+    <button class="arrow" id="prev" aria-label="Previous page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span class="lbl" id="prev-lbl"></span></button>
+    <span class="count" id="count"></span>
+    <button class="arrow" id="next" aria-label="Next page"><span class="lbl" id="next-lbl"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+  </div>
+</nav>
+
+<div class="shade" id="shade" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Contents and glossary">
+  <div class="dhead"><strong>inclue Learning Path</strong><button class="tbtn" id="close-drawer">Close</button></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-contents" aria-selected="true">Contents</button>
+    <button class="tab" role="tab" id="tab-gloss" aria-selected="false">Glossary</button>
+  </div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+
+<script>
+/* Each step: id, title, one-line summary, concept, output path, and a lesson:
+   idea (plain explanation), inclue (worked example on real data), task (what to do), check (question). */
+const LEVELS = [
+  { id: "L0", tag: "Level 0", short: "data", title: "Get the data in shape",
+    why: "Before any model, you need examples with the right answer attached. In AI these are called labels. Yours already exist: every time you kept or deleted a clue in the admin, you made one.",
+    plain: "Think of it like preparing flashcards before studying. If the flashcards have wrong answers, no amount of studying helps. This level is about making good flashcards.",
+    gets: "A repeatable export of every keep, delete and level you set.",
+    learn: ["labels", "dataset", "train/val split", "leakage"],
+    steps: [
+      { id: "l0-1", title: "Board row and plan", sum: "Row in docs/claude/todo.md and the plan file.", learn: "planning", out: "docs/claude/tasks/learn-ai-model.md",
+        idea: "Every project in inclue starts with a row on the board and a plan file, so progress survives between sessions and PCs.",
+        inclue: "Done by Claude on 22 Nov: the plan, the board row and this page.",
+        task: ["Read the plan file once, top to bottom.", "Skim the levels on this page so you know where you are heading."],
+        check: "In one sentence: what will the Level 1 model take in, and what will it output?" },
+      { id: "l0-2", title: "Python environment with numpy", sum: "A private Python install for this project, so nothing clashes with the rest of the PC.", learn: "tooling", out: "training/.venv",
+        idea: "AI work is done in Python. A virtual environment (venv) is a folder holding its own copy of Python and libraries, so this project's versions never break another project. numpy is the library for doing maths on whole lists of numbers at once, which is what models are made of.",
+        inclue: "inclue already has one venv for ComfyUI (images). We make a separate one for training so an upgrade here never breaks image generation.",
+        task: ["In the terminal: <code>cd training && python3 -m venv .venv</code>", "Activate it: <code>source .venv/bin/activate</code> (your prompt changes).", "Install numpy: <code>pip install numpy</code>", "Test: <code>python -c \"import numpy as np; print(np.array([1,2,3]) * 2)\"</code> should print <code>[2 4 6]</code>."],
+        check: "Why multiply a whole array by 2 in one go instead of a loop? (Hint: speed, and models do this millions of times.)" },
+      { id: "l0-3", title: "Pull the online review copy", sum: "Merge the reviews you did on the live site into the local files, so no label is missing.", learn: "where labels live", out: "scripts/card-clues/stage.mjs",
+        idea: "Your reviews live in two places: the local file <code>decisions.json</code> (when you review on this PC) and Firestore (when you review on the live site). A model trained on half the labels learns half the lesson.",
+        inclue: "Today the local files show about 380 keeps and 140 deletes. The online copy may add more, especially from reviews on your phone.",
+        task: ["Run the stage script for each category with Claude.", "Re-count keeps and deletes per category and write the numbers in the step note."],
+        check: "If one category has 240 keeps and only 5 deletes, what problem might that cause for a model? (We come back to this in Level 2.)" },
+      { id: "l0-4", title: "Export keep.jsonl, split train / validation / test", sum: "One row per clue: text, kind, category, answer, keep or delete. Three piles, split by answer.", learn: "train/val/test split", out: "scripts/card-clues/export-training.mjs",
+        idea: "We turn the review files into one simple file. JSONL means one JSON object per line. Then we split it into three piles. <b>Train</b> is the textbook the model learns from. <b>Validation</b> is the practice exam: you look at its score while you try settings (learning rate, network size) and decide when to stop. <b>Test</b> is the final exam, locked away and opened once at the very end. Why both? Every time you pick a setting because it scored well on validation, you are fitting to validation a little. After many tries its score is too optimistic. The test set has never influenced any decision, so its score is honest. Leakage is when exam questions sneak into the study material: the score looks great but means nothing.",
+        inclue: "If \"Cheeseburger\" has five clues and three go to train and two to test, the model can memorise \"cheese, bun\" and look smart on the test without learning anything general. So we split by answer: all of Cheeseburger's clues go in the same pile.",
+        task: ["Claude writes the export script with you, step by step.", "Split answers 70 / 15 / 15 into <code>train.jsonl</code>, <code>val.jsonl</code>, <code>test.jsonl</code>, with a fixed random seed so the split is the same every run.", "Check no answer appears in two files.", "Promise: you won't look at the test score until step l1-test."],
+        check: "Why is a validation score that you've tuned against 50 times less trustworthy than a test score you look at once?" },
+      { id: "l0-5", title: "Read 20 rows by hand", sum: "Count keeps and deletes. Note anything surprising before any model sees it.", learn: "know your data", out: "sample/training/<date>/",
+        idea: "The most skipped and most valuable step in all of AI. Looking at your data finds problems no model will tell you about: duplicates, wrong labels, clues that were deleted for a reason the text can't show (for example a broken sound file).",
+        inclue: "Many of your animal deletes are images and sounds, not text. A text model can't learn why an image was deleted. That's why images get their own model in Level 2.",
+        task: ["Print 20 random rows.", "For each delete, guess why you deleted it. Is the reason visible in the text?", "Write 3 observations in the step note."],
+        check: "Out of your 20 rows, how many deletes could a model reasonably learn from the text alone?" },
+    ] },
+  { id: "L1", tag: "Level 1", short: "keep/delete", title: "Keep-or-delete classifier, from zero",
+    why: "Your first real model. Text goes in, and out comes a number between 0 and 1: how likely you'd keep this clue. You write every piece by hand, so nothing is magic.",
+    plain: "Imagine a judge who gives each word a score: \"bun\" +0.2, \"famous\" -0.5. To judge a clue, add up its word scores. Training is how the judge learns those scores from your past decisions.",
+    gets: "Likely rejects flagged before you review a batch.",
+    learn: ["tokens", "features", "weights", "loss", "gradient descent", "overfitting", "precision / recall"],
+    steps: [
+      { id: "l1-1", title: "Tokenizer by hand", sum: "Lowercase, split into words, build a vocabulary.", learn: "tokens", out: "training/l1/tokenize.py",
+        idea: "Computers can't read words, only numbers. A tokenizer chops text into pieces (tokens) and gives each distinct piece a number. The list of all known pieces is the vocabulary.",
+        inclue: "\"I come with fries and a fizzy drink\" becomes <code>[\"i\", \"come\", \"with\", \"fries\", ...]</code>, then numbers like <code>[4, 87, 12, 203, ...]</code>.",
+        task: ["Write <code>tokenize(text)</code>: lowercase, remove punctuation, split on spaces.", "Build the vocabulary from training clues only (not validation).", "Print the 30 most common words. Are they useful (\"fizzy\") or filler (\"the\")?"],
+        check: "Why build the vocabulary from training data only?" },
+      { id: "l1-2", title: "Bag-of-words vectors", sum: "Each clue becomes a row of word counts.", learn: "features", out: "training/l1/features.py",
+        idea: "A feature is a number describing the input. Bag of words is the simplest: make a list as long as the vocabulary, and count how often each word appears. Word order is thrown away, like tipping the words into a bag.",
+        inclue: "With a vocabulary of 2,000 words, every clue becomes a list of 2,000 numbers, mostly zeros. \"melty yellow blanket\" has a 1 at the positions for melty, yellow and blanket.",
+        task: ["Write <code>vectorize(tokens, vocab)</code> returning a numpy array.", "Stack all training clues into one matrix X (rows = clues, columns = words).", "Make y: 1 for keep, 0 for delete."],
+        check: "What does bag of words lose? Give an inclue clue where word order matters." },
+      { id: "l1-3", title: "Dumb baseline", sum: "Always predict keep. Its accuracy is the number every model must beat.", learn: "baselines", out: "trial-001.md",
+        idea: "Before building anything clever, measure the laziest possible guess. If 75% of clues are keeps, a \"model\" that always says keep is 75% accurate. A real model that scores 74% is worse than doing nothing.",
+        inclue: "With about 380 keeps and 140 deletes, always-keep scores about 73%. Write the exact number from your validation set.",
+        task: ["Compute accuracy of always-keep on the validation set.", "Write it in <code>trial-001.md</code> with the data size and date."],
+        check: "Why is accuracy alone a bad score when one class is much bigger?" },
+      { id: "l1-4", title: "Logistic regression in numpy", sum: "Sigmoid, log loss, and gradient descent written out by hand.", learn: "loss and gradients", out: "training/l1/logreg_numpy.py",
+        idea: "The core of this whole course. Each word gets a weight. Score = sum of (count × weight) + bias. The sigmoid squashes any score into 0 to 1, read as \"chance of keep\". Log loss measures how wrong that chance was. Gradient descent asks, for each weight, \"if I nudge you up a little, does loss go down?\" and nudges every weight the helpful way. Repeat a few hundred times.",
+        inclue: "After training, print the words with the biggest and smallest weights. You should see words that appear in clues you keep, and words from clues that gave the answer away.",
+        task: ["Write <code>sigmoid</code>, <code>predict</code>, <code>loss</code> and the gradient by hand (Claude explains the maths line by line).", "Train with learning rate 0.1 for 500 steps. Print the loss every 50 steps; it should go down.", "Print the top 15 and bottom 15 words by weight."],
+        check: "What happens if the learning rate is far too big? Try 50 and watch the loss." },
+      { id: "l1-5", title: "Same model in PyTorch", sum: "Let autograd do the gradients and check both versions agree.", learn: "autograd", out: "training/l1/logreg_torch.py",
+        idea: "Working out gradients by hand gets impossible for big models. PyTorch does it automatically (autograd): you write the forward maths, call <code>loss.backward()</code>, and it computes every gradient. Now you know what it's doing under the hood.",
+        inclue: "Same data, same model. If your numpy version and the PyTorch version end with nearly the same loss, your hand-written maths was right.",
+        task: ["Ask before the install: PyTorch with CUDA is about 3 GB.", "Rewrite the model with <code>torch.nn.Linear</code> and <code>torch.optim.SGD</code>.", "Compare final losses with the numpy version."],
+        check: "What does <code>loss.backward()</code> compute, in plain words?" },
+      { id: "l1-6", title: "One-hidden-layer network (MLP)", sum: "Plot train and validation loss and watch it start to overfit.", learn: "overfitting", out: "training/l1/mlp.py",
+        idea: "Logistic regression can only add up word scores. A neural network adds a hidden layer in between, so it can learn combinations (\"fizzy\" + \"drink\" together means something different from each alone). More knobs means more power, and more risk of overfitting: memorising the training clues instead of learning the pattern, like a student who memorised past papers and fails new questions.",
+        inclue: "With only a few hundred clues, a big network will overfit fast. You'll see training loss keep falling while validation loss turns and rises. That turning point is where to stop.",
+        task: ["Add a hidden layer of 32 units with ReLU.", "Each epoch, record training loss and validation loss. Plot both with matplotlib.", "Find the epoch where validation loss is lowest."],
+        check: "On your plot, point to the moment overfitting begins. How do you know?" },
+      { id: "l1-7", title: "Precision and recall on deletes", sum: "Confusion matrix: which deletes it catches, which keeps it wrongly flags.", learn: "evaluation", out: "trial-002.md",
+        idea: "For finding bad clues, two questions matter. Precision: of the clues the model flagged as delete, how many really were? Recall: of all the real deletes, how many did it catch? A confusion matrix is a 2 × 2 table showing all four outcomes.",
+        inclue: "If the model flags 10 clues and you'd delete 7 of them, precision is 70%. If there were 20 real deletes and it caught those 7, recall is 35%.",
+        task: ["Build the confusion matrix on validation.", "Compute precision and recall for the delete class.", "Read every clue it got wrong. What do they have in common?"],
+        check: "For pre-screening your review queue, which matters more, precision or recall? Why?" },
+      { id: "l1-test", title: "Final exam on the test set", sum: "Pick your best model using validation, then open the test set once.", learn: "honest evaluation", out: "trial-003.md",
+        idea: "You've tried logistic regression and an MLP with different settings, always comparing on validation. Now freeze the winner. Run it once on the test set and write the number down. No more changes after this, or the test set stops being a fair exam.",
+        inclue: "Report test accuracy, delete precision and delete recall next to the always-keep baseline. If the test score is much lower than validation, you overfitted to validation.",
+        task: ["Choose the best model by validation score and write down why.", "Run it on <code>test.jsonl</code> once.", "Record validation and test numbers side by side in the trial file."],
+        check: "Your test score came out 6 points below validation. What does that tell you?" },
+      { id: "l1-8", title: "Score the next batch", sum: "Run it on new clues before review, then compare with your verdicts.", learn: "using a model", out: "references/training.md",
+        idea: "A model only matters when it's used on data it has never seen. This is the real test: new clues from the generator, scored before you look, then checked against what you actually do.",
+        inclue: "The next foodguess or brands batch: the model marks its top 10 likely deletes. You review as normal and we count how many it got right.",
+        task: ["Score the next batch before review.", "Review it in the admin as usual.", "Record the hit rate in <code>references/training.md</code>."],
+        check: "Was it better than the baseline on brand-new clues? If not, what would you try next?" },
+    ] },
+  { id: "L1b", tag: "Level 1b", short: "difficulty", title: "Difficulty classifier",
+    why: "Same pipeline as Level 1, but with three answers instead of two: easy, medium or hard.",
+    plain: "Instead of one judge saying keep or not, you now have three judges, one per level, and the loudest wins.",
+    gets: "Card levels that match how you judge difficulty, replacing the auto guess.",
+    learn: ["multi-class", "softmax", "cross-entropy"],
+    steps: [
+      { id: "l1b-1", title: "Labelling pass in the admin", sum: "Set 200 to 300 text clues to easy, medium or hard by hand.", learn: "ground truth", out: "admin Card Clues tab",
+        idea: "Ground truth means labels you trust. Right now almost every level is the automatic guess, which was copied, not judged. A model trained on it would just learn to copy the old guess.",
+        inclue: "In food, all 93 levels match the auto guess. We need your own judgement on a few hundred.",
+        task: ["In the admin, go through 200 to 300 text clues across categories.", "Change any level you disagree with. Leave correct ones, but they now count as confirmed only if we mark them so (Claude adds that flag first)."],
+        check: "Why is an untouched auto-level not trustworthy ground truth?" },
+      { id: "l1b-2", title: "Three-class softmax", sum: "Same pipeline as Level 1, three outputs instead of one.", learn: "softmax", out: "training/l1b/",
+        idea: "Softmax turns three scores into three chances that add up to 100%. Cross-entropy is log loss for more than two classes.",
+        inclue: "\"I am a stack in a bun\" might come out as easy 80%, medium 15%, hard 5%.",
+        task: ["Reuse your Level 1 features.", "Change the output to 3 units with softmax.", "Train and check validation loss."],
+        check: "Why do softmax outputs add up to 1, and why is that useful?" },
+      { id: "l1b-3", title: "Beat the auto guess", sum: "Measure agreement with your labels for both the model and the old guess.", learn: "comparing models", out: "trial-00N.md",
+        idea: "A new model is only worth using if it beats what you already have, on the same test.",
+        inclue: "Compare on validation: how often the auto guess matches your level, and how often the model does.",
+        task: ["Compute both agreement rates.", "Record them in the trial file."],
+        check: "If the model wins by 2%, is it worth switching? What else would you check?" },
+    ] },
+  { id: "L2", tag: "Level 2", short: "images", title: "Image scorer",
+    why: "A pretrained model called CLIP already knows a lot about images. You keep it frozen and train only a small layer on top that learns your taste.",
+    plain: "CLIP is a well-read art critic who can describe any picture in 512 numbers. You don't retrain the critic; you train a tiny assistant who reads the critic's notes and predicts whether you'd keep it.",
+    gets: "The best image candidate picked before you see the batch.",
+    learn: ["embeddings", "transfer learning", "class imbalance"],
+    steps: [
+      { id: "l2-1", title: "CLIP embeddings", sum: "One GPU job: turn every image candidate into a list of numbers.", learn: "embeddings", out: "sample/training/<date>/clip.npy",
+        idea: "An embedding is a list of numbers that captures meaning. Similar images get similar lists. Transfer learning is reusing a model someone else trained on millions of images, so you need only a few hundred of your own.",
+        inclue: "Every image candidate in <code>sample/generated/card-clues/</code> becomes a row of 512 numbers. Run it once, niced, and free the GPU after.",
+        task: ["Load CLIP on the GPU, embed every image, save to <code>clip.npy</code>.", "Check: two near-identical images should have very similar embeddings."],
+        check: "Why can a few hundred labels work here when Level 3 needs millions of words?" },
+      { id: "l2-2", title: "Linear head with class weights", sum: "Keeps far outnumber deletes, so weight the rare class.", learn: "imbalance", out: "training/l2/head.py",
+        idea: "Class imbalance: when one answer is much more common, a model learns to always say it. Class weights fix this by making mistakes on the rare class cost more.",
+        inclue: "Animals have about 240 keeps against 120 deletes; brands have 68 keeps and 3 deletes. Without weights, the model may just say keep every time.",
+        task: ["Train logistic regression (your Level 1 code) on the embeddings.", "Train again with class weights. Compare delete recall."],
+        check: "What did class weights change in recall and precision?" },
+      { id: "l2-3", title: "Best of N", sum: "Pick the top-scored image per card and compare your keep rate before and after.", learn: "ranking", out: "references/training.md",
+        idea: "Instead of yes or no, use the score to rank candidates and show only the best. This is how many real systems use small models.",
+        inclue: "The renderer already makes two candidates per card. The scorer picks which one you see first.",
+        task: ["Score new candidates, show the best first.", "Compare your keep rate on the first image shown, before and after."],
+        check: "Why is ranking often easier for a model than a hard yes or no?" },
+    ] },
+  { id: "L3", tag: "Level 3", short: "tiny GPT", title: "Tiny GPT, from scratch",
+    why: "The same idea as ChatGPT at toy size, every line yours. It won't beat Qwen, but afterwards you'll know exactly how one works.",
+    plain: "A language model plays one game: guess the next letter or word. Play it billions of times and it starts to write. Attention is how it decides which earlier words matter for the next one.",
+    gets: "A small model that writes inclue-style clues, and a clear picture of how LLMs work.",
+    learn: ["next-token prediction", "attention", "transformers", "sampling"],
+    steps: [
+      { id: "l3-1", title: "Character bigram model", sum: "Predict the next letter from the last one.", learn: "language modelling", out: "training/l3/bigram.py",
+        idea: "The simplest language model: a table of how often each letter follows each other letter. Sample from it and you get gibberish that looks a bit like English.",
+        inclue: "Train it on all approved clues. Output will look like \"thera ish fon\", which is the point: it knows letter patterns but nothing else.",
+        task: ["Count letter pairs, turn them into probabilities, sample 10 lines."],
+        check: "Why can't a bigram model write a sensible clue?" },
+      { id: "l3-2", title: "Self-attention by hand", sum: "Queries, keys, values, and the causal mask.", learn: "attention", out: "training/l3/attention.py",
+        idea: "Attention lets each word look back at all earlier words and decide which ones matter. Each word asks a question (query), each earlier word offers a label (key) and content (value). The mask stops it peeking at future words.",
+        inclue: "In \"I come with fries and a fizzy ___\", attention lets the model connect the blank to \"fries\" and \"fizzy\" many words back.",
+        task: ["Write single-head attention in about 20 lines of PyTorch with Claude explaining each line.", "Test the mask: changing a later word must not change an earlier output."],
+        check: "What would go wrong in training without the mask?" },
+      { id: "l3-3", title: "Transformer, about 10M parameters", sum: "Train on TinyStories on the 5060 Ti, niced, one job.", learn: "transformers", out: "training/l3/gpt.py",
+        idea: "Stack attention with small networks, repeat a few times, and you have a transformer. It first needs lots of plain English to learn language at all. TinyStories is a free set of simple children's stories made for exactly this.",
+        inclue: "About an hour of training on the GPU. After it, samples should be simple but readable sentences.",
+        task: ["Build the model (Claude gives the skeleton, you fill the blocks).", "Train niced, watch loss, save a checkpoint.", "Sample 10 stories."],
+        check: "What are the parameters in a transformer, and roughly where do they live?" },
+      { id: "l3-4", title: "Fine-tune on inclue clues", sum: "Continue training on approved clues and sample new ones.", learn: "fine-tuning", out: "trial-00N.md",
+        idea: "Fine-tuning means taking a model that already knows general language and training it a little more on your special data, so it picks up your style.",
+        inclue: "Start from your TinyStories checkpoint, train on approved clues, then ask it for clues in the inclue style.",
+        task: ["Fine-tune for a short time at a low learning rate.", "Sample 20 clues and judge them yourself."],
+        check: "Why fine-tune from a checkpoint instead of training only on clues from scratch?" },
+    ] },
+  { id: "L4", tag: "Level 4", short: "clue writer", title: "The real clue writer",
+    why: "Now the practical model: an existing open model, Qwen3-8B, taught your taste with a cheap method called LoRA.",
+    plain: "Instead of retraining all 8 billion knobs, LoRA adds a thin layer of new knobs and trains only those. Like teaching an experienced writer your house style instead of teaching them to write.",
+    gets: "Fewer rejected clues in every new batch.",
+    learn: ["LoRA", "quantisation", "SFT", "DPO", "blind tests"],
+    steps: [
+      { id: "l4-1", title: "Reach about 2,000 labels", sum: "Keep reviewing. Thumbs-down beats delete: it keeps the reject.", learn: "data scale", out: "admin Card Clues tab",
+        idea: "Big models need more examples to shift their behaviour. Rejected examples are as valuable as approved ones, because the model learns what to avoid.",
+        inclue: "A thumbs-down keeps the clue in the data as a reject; a delete removes it. From now on, prefer thumbs-down, and write a short comment when you can.",
+        task: ["Keep reviewing until about 2,000 labelled clues.", "Use comments: they become reasons the model can learn from."],
+        check: "Why is a rejected clue with a comment more useful than a delete?" },
+      { id: "l4-2", title: "QLoRA SFT on Qwen3-8B", sum: "4-bit base model, LoRA adapters, trained on approved clues.", learn: "LoRA", out: "training/l4/",
+        idea: "SFT (supervised fine-tuning) means showing the model good examples: this input should give this output. Quantisation (4-bit) shrinks the model so it fits in 16 GB. QLoRA is LoRA on a quantised model.",
+        inclue: "Input: category, answer, clue kind and rules. Output: one of your approved clues.",
+        task: ["Install the training libraries (ask first).", "Train for a few hours, niced, one job.", "Generate 20 clues and compare with today's prompts."],
+        check: "What do the 4 bits in 4-bit quantisation trade away?" },
+      { id: "l4-3", title: "DPO on preference pairs", sum: "Teach it which of two clues you preferred.", learn: "preference learning", out: "training/l4/",
+        idea: "DPO (direct preference optimisation) learns from pairs: for the same card, clue A was approved and clue B was rejected. The model learns to make A-like clues more likely and B-like ones less likely.",
+        inclue: "Pairs come from cards where you kept one clue and rejected or regenerated another.",
+        task: ["Build pairs from the export.", "Train DPO on top of the SFT model."],
+        check: "Why can preferences teach something that approved examples alone can't?" },
+      { id: "l4-4", title: "Blind test, 50 vs 50", sum: "Model clues against today's prompts; you judge without knowing which is which.", learn: "evaluation", out: "references/training.md",
+        idea: "A blind test stops you favouring the model you built. You only see the clue, never where it came from.",
+        inclue: "50 cards, two clues each, shuffled. You keep or reject; then we reveal which was which.",
+        task: ["Generate both sets, shuffle, review blind.", "Record the rejection rates."],
+        check: "What rejection rate would make you switch to the model for real?" },
+    ] },
+  { id: "L5", tag: "Level 5", short: "rewards", title: "Reinforcement learning",
+    why: "No right answers this time, only rewards. The learner (the agent) tries actions, sees what scored, and shifts toward what works. This is also how ChatGPT-style models are polished after training (RLHF).",
+    plain: "Like learning which dishes guests like at a party: no one hands you a recipe book, you just notice what gets eaten. Keep cooking favourites (exploit) but try something new now and then (explore), or you'll never find a better dish.",
+    gets: "Art styles and clue tricks chosen by what you actually keep, and a clue writer that improves from rewards.",
+    learn: ["agent", "action", "reward", "policy", "explore vs exploit", "bandit", "RLHF", "reward hacking"],
+    steps: [
+      { id: "l5-1", title: "RL in one picture", sum: "Agent, action, reward, policy, using inclue's random art styles.", learn: "RL vocabulary", out: "training/l5/notes.md",
+        idea: "An <b>agent</b> picks an <b>action</b>, the world returns a <b>reward</b>, and the agent updates its <b>policy</b> (its rule for picking actions). Supervised learning is told the right answer; RL is only told how good its choice was, and often late.",
+        inclue: "The clue-image generator picks a random art style per card. Agent: the generator. Action: which style. Reward: 1 if you keep the image, 0 if you delete it. Policy: the chance of choosing each style.",
+        task: ["Write the four words with their inclue meaning in your notes.", "Count keeps and deletes per art style from the export. Which style looks best so far?"],
+        check: "What is the difference between a label (supervised) and a reward (RL)?" },
+      { id: "l5-2", title: "Multi-armed bandit for art styles", sum: "Epsilon-greedy, then Thompson sampling, on your real keep rates.", learn: "explore vs exploit", out: "training/l5/bandit.py",
+        idea: "A bandit is the simplest RL problem: several slot machines (arms), each with an unknown payout, and you want the most total reward. <b>Epsilon-greedy</b>: pick the best-known arm most of the time, a random one 10% of the time. <b>Thompson sampling</b>: keep a belief about each arm's payout and sample from it, so uncertain arms still get tried.",
+        inclue: "Each art style is an arm. Simulate first: replay your past keeps and deletes and see which strategy would have found the best styles fastest. Then, if it helps, the generator uses it for real.",
+        task: ["Write epsilon-greedy in about 20 lines; simulate on your style data.", "Write Thompson sampling with Beta distributions.", "Plot total reward over time for both, plus pure random."],
+        check: "Why does an agent that only ever exploits risk getting stuck on a mediocre style?" },
+      { id: "l5-3", title: "Reward model, the heart of RLHF", sum: "Your Level 1 and Level 2 models are reward models. Use them as the judge.", learn: "RLHF", out: "training/l5/reward.py",
+        idea: "RLHF (reinforcement learning from human feedback) has two parts. First, train a <b>reward model</b> on human judgements so it can score any output. Second, let the main model generate, score each output with the reward model, and push it toward high-scoring outputs. You can't review a million clues; a reward model trained on your few thousand can.",
+        inclue: "Your keep-or-delete classifier (Level 1) already predicts \"would the reviewer keep this?\". That number is a reward. The image scorer (Level 2) is a reward model for images.",
+        task: ["Wrap the Level 1 model as <code>reward(clue) -> 0..1</code>.", "Score 50 clues and compare its ranking with your own."],
+        check: "Why train a reward model instead of having you score every clue during RL?" },
+      { id: "l5-4", title: "Policy optimisation on the clue writer (GRPO)", sum: "The Qwen clue writer generates, the reward model scores, the writer improves.", learn: "policy gradient", out: "training/l4/",
+        idea: "GRPO generates several answers to the same prompt, scores them, and makes the better-than-average ones more likely. It's a lighter cousin of PPO, the method used for the first ChatGPT. The language model is now the policy; each clue it writes is an action.",
+        inclue: "For one card, the writer produces 8 clues; the reward model scores them; the writer learns to produce clues like the top ones.",
+        task: ["Run a small GRPO trial on top of the Level 4 SFT model (niced, one job).", "Generate 50 clues before and after and review them blind."],
+        check: "Compare DPO (Level 4) and GRPO: which needs a reward model, and which learns straight from pairs?" },
+      { id: "l5-5", title: "Catch reward hacking", sum: "Find clues that score high with the reward model but you would reject.", learn: "reward hacking", out: "references/training.md",
+        idea: "Reward hacking: the agent finds a way to score high that isn't what you meant. The reward model is only an imitation of you, with blind spots, and RL is very good at finding them.",
+        inclue: "If the reward model learned that \"famous\" words often get deleted, the writer may learn to avoid one word while still giving the answer away in others. Only your own review catches that.",
+        task: ["Take the 20 highest-reward clues and review them yourself.", "Write down every one you'd reject and why. Each becomes a new training label or rule."],
+        check: "Why does RL need a human check at the end even with a good reward model?" },
+    ] },
+];
+const GLOSSARY = [
+  ["The big words", [
+    ["AI", "Any computer system doing something we'd call intelligent. A broad umbrella."],
+    ["machine learning", "AI that learns from data instead of hand-written rules. Everything in this course."],
+    ["deep learning", "Machine learning with neural networks of many layers."],
+    ["model", "The learned function: input in, prediction out. A file of weights plus the code that uses them."],
+    ["algorithm", "The recipe used to train or run a model, such as gradient descent."],
+    ["neural network", "A model built from layers of simple units, each multiplying, adding and passing on a number."],
+    ["parameter", "Same as weight. A 7B model has 7 billion of them."],
+    ["inference", "Using a trained model to make predictions. Training is learning; inference is answering."],
+  ]],
+  ["Kinds of learning and tasks", [
+    ["supervised learning", "Learning from examples with the right answer attached."],
+    ["unsupervised learning", "Finding structure in data with no answers, such as grouping similar clues."],
+    ["self-supervised learning", "The answer comes from the data itself, such as predicting the next word. How LLMs are pretrained."],
+    ["reinforcement learning", "Learning from rewards for actions, not from answers."],
+    ["classification", "Predicting a category: keep or delete, easy, medium or hard."],
+    ["regression", "Predicting a number, such as how many seconds a player takes to guess."],
+  ]],
+  ["Data", [
+    ["label", "The right answer attached to an example. Your keep, delete and level choices."],
+    ["dataset", "All the labelled examples together."],
+    ["training set", "The textbook: the part of the data the model learns from."],
+    ["validation set", "Practice exams: held-back data used to pick settings and decide when to stop."],
+    ["test set", "The final exam: held-back data opened once at the end for the honest score."],
+    ["leakage", "When test information sneaks into training, making scores look better than they are."],
+    ["class imbalance", "One answer is much more common than another, so a model can cheat by always saying it."],
+    ["feature", "A number that describes the input, such as how often a word appears."],
+    ["token", "A piece of text (a word or part of one) turned into a number."],
+  ]],
+  ["Training", [
+    ["weight", "One of the model's knobs. Training adjusts weights."],
+    ["bias", "An extra weight added to the score, like a starting point. (Also means unfairness in data, a different idea.)"],
+    ["loss", "One number for how wrong the model is. Training tries to lower it."],
+    ["cross-entropy", "The usual loss for classification. Punishes confident wrong answers hard."],
+    ["gradient", "For each weight, which way and how strongly to nudge it to lower the loss."],
+    ["gradient descent", "Repeatedly nudging all weights a little in the direction that lowers loss."],
+    ["backpropagation", "The method that computes every gradient in a network, from the output back to the input."],
+    ["learning rate", "How big each nudge is. Too big jumps around; too small takes forever."],
+    ["batch", "A handful of examples processed together before one nudge."],
+    ["epoch", "One full pass over the training set."],
+    ["hyperparameter", "A setting you choose rather than the model learning it: learning rate, layer size, epochs."],
+    ["activation function", "A bend added after each layer (ReLU, sigmoid) so the network can learn more than straight lines."],
+    ["overfitting", "Memorising the training examples instead of learning the pattern."],
+    ["underfitting", "The model is too simple to learn the pattern at all."],
+    ["checkpoint", "A saved copy of the weights during training, so you can resume or go back."],
+  ]],
+  ["Measuring", [
+    ["baseline", "The laziest reasonable guess. A model must beat it to be worth anything."],
+    ["accuracy", "Share of all predictions that were right. Misleading when classes are imbalanced."],
+    ["precision", "Of the items the model flagged, the share that were right."],
+    ["recall", "Of all the real items, the share the model found."],
+    ["F1", "One number balancing precision and recall."],
+    ["confusion matrix", "A table of right and wrong predictions for each class."],
+    ["blind test", "Judging outputs without knowing which system made them."],
+  ]],
+  ["Language models", [
+    ["LLM", "Large language model: a transformer trained on huge amounts of text to predict the next token."],
+    ["transformer", "The network design behind modern LLMs, built around attention."],
+    ["attention", "How a transformer decides which earlier words matter for the next one."],
+    ["context window", "How many tokens the model can see at once."],
+    ["pretraining", "The first, huge training run that teaches general language."],
+    ["fine-tuning", "Training an existing model a little more on your own data."],
+    ["SFT", "Supervised fine-tuning: showing the model good input and output examples."],
+    ["LoRA", "Fine-tuning by adding a small set of new weights instead of changing all of them."],
+    ["quantisation", "Storing weights with fewer bits (4-bit instead of 16) so a model fits in less memory."],
+    ["prompt", "The text you give a model to respond to."],
+    ["temperature", "How random sampling is. Low is safe and repetitive; high is creative and error-prone."],
+    ["hallucination", "A confident answer that is false."],
+  ]],
+  ["Images", [
+    ["embedding", "A list of numbers that captures meaning; similar things get similar lists."],
+    ["CLIP", "A model that puts images and text into the same embedding space."],
+    ["transfer learning", "Reusing a model trained on someone else's huge dataset."],
+    ["diffusion model", "How inclue's images are made: start from noise and remove it step by step toward the prompt."],
+  ]],
+  ["Reinforcement learning", [
+    ["agent", "The learner that takes actions."],
+    ["environment", "Everything the agent acts on and gets rewards from."],
+    ["action", "One choice the agent makes, such as which art style to use."],
+    ["reward", "A number saying how good the outcome of an action was."],
+    ["policy", "The agent's rule for choosing actions. Training improves it."],
+    ["explore vs exploit", "Trying new actions to learn more, versus repeating what already works."],
+    ["bandit", "The simplest RL problem: choose among options with unknown payouts."],
+    ["reward model", "A model trained on human judgements to score outputs automatically."],
+    ["RLHF", "Reinforcement learning from human feedback: train a reward model on people's choices, then optimise the main model against it."],
+    ["DPO", "Training straight from pairs where one answer was preferred, with no separate reward model."],
+    ["PPO / GRPO", "Policy optimisation methods that push a model toward higher-reward outputs. GRPO compares a group of answers to the same prompt."],
+    ["reward hacking", "Scoring high in a way you didn't intend, by exploiting the reward model's blind spots."],
+  ]],
+];
+const ALL = LEVELS.flatMap((l, li) => l.steps.map((s, si) => ({ ...s, li, si })));
+const PAGES = [
+  { id: "cover", type: "cover", title: "Cover" },
+  { id: "start-model", type: "start1", title: "What a model is" },
+  { id: "start-ways", type: "start2", title: "How machines learn" },
+];
+LEVELS.forEach((l, li) => {
+  PAGES.push({ id: "ch-" + l.id, type: "chapter", li, title: l.title });
+  l.steps.forEach((s, si) => PAGES.push({ id: s.id, type: "step", li, si, title: s.title }));
+});
+const POS_KEY = "inclue-learning-path-page";
+let state = {};
+let db = null;
+let canWrite = false;
+let cur = 0;
+let movedByUser = false;
+let drawerTab = "contents";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtDate = iso => { try { return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" }); } catch { return ""; } };
+const isDone = id => !!state[id]?.done;
+const pageIndex = id => PAGES.findIndex(p => p.id === id);
+const firstUndone = () => ALL.find(s => !isDone(s.id));
+
+/* ---------- page templates (lesson strings are authored above and may hold <code>/<b>) ---------- */
+function tplCover() {
+  const done = ALL.filter(s => isDone(s.id)).length;
+  const nx = firstUndone();
+  const resume = PAGES[cur]?.id !== "cover" ? null : (lastSaved && lastSaved !== "cover" ? pageIndex(lastSaved) : -1);
+  return `
+    <span class="eyebrow">inclue · learning path · started 22 Nov 2026</span>
+    <h1>Train a model, one neuron at a time</h1>
+    <p class="lead">A short book about building AI, using your own inclue reviews as the data. Each step is a neuron in this network: finish it and it lights up. Turn pages with the arrows, or your keyboard's left and right keys.</p>
+    <div class="log"><span>steps done <b>${done}</b>/${ALL.length}</span><span>chapter <b>${nx ? LEVELS[nx.li].id : "all"}</b></span><span>loss <b>${(1 - done / ALL.length).toFixed(3)}</b></span></div>
+    <div class="netbox"><canvas id="net" aria-hidden="true"></canvas><div class="netlabels">${LEVELS.map(l => `<span>${l.id}<br>${esc(l.short)}</span>`).join("")}</div></div>
+    <div class="actions">
+      ${resume > 0 ? `<button class="primary" data-go="${resume}">Continue: ${esc(PAGES[resume].title)}</button>` : `<button class="primary" data-go="1">Start reading</button>`}
+      ${nx ? `<button class="ghost" data-go="${pageIndex(nx.id)}">Jump to the next unfinished step: ${esc(nx.title)}</button>` : ""}
+    </div>`;
+}
+function tplStart1() {
+  return `
+    <span class="eyebrow">Before chapter 1</span>
+    <h2>What a model actually is</h2>
+    <p class="lead">A model is a function with knobs. You give it an input (a clue's text) and it gives an output (a guess: keep or delete). At first the knobs are set randomly, so its guesses are random.</p>
+    <p>Training means showing it many examples where you already know the right answer, and nudging the knobs a tiny bit each time so the guess gets closer to the truth. That is the whole trick. Everything in this book, up to ChatGPT-sized models, is that loop with more knobs.</p>
+    <div class="cards">
+      <div><strong>Data</strong><span>Examples with the right answer attached. Yours: every clue you kept or deleted in the admin.</span></div>
+      <div><strong>Model</strong><span>The function with knobs (called weights). Starts random.</span></div>
+      <div><strong>Loss</strong><span>One number saying how wrong the model is. Lower is better.</span></div>
+      <div><strong>Training</strong><span>Repeat: guess, measure loss, nudge weights to lower it.</span></div>
+    </div>
+    <div class="sec"><span class="tag">How to use this book</span><ol>
+      <li>Read each step's page before writing any code.</li>
+      <li>Do "Your task". Ask Claude in the <code>ai-learning</code> session for help, but type the code yourself.</li>
+      <li>Answer "Check yourself" out loud or in a note. If you can't, re-read.</li>
+      <li>Press "Mark done". The page turns, the neuron lights up, and next time the book opens where you stopped.</li>
+      <li>Forgot a word? Glossary, top right.</li>
+    </ol></div>`;
+}
+function tplStart2() {
+  return `
+    <span class="eyebrow">Before chapter 1</span>
+    <h2>How machines learn</h2>
+    <div class="sec"><span class="tag">Three ways a machine learns</span><div class="cards">
+      <div><strong>Supervised</strong><span>Learn from examples with the answer attached. "This clue: keep." Chapters 1, 1b, 2 and 4.</span></div>
+      <div><strong>Self-supervised</strong><span>The answer is hidden in the data itself: guess the next word of real text. How LLMs learn language. Chapter 3.</span></div>
+      <div><strong>Reinforcement</strong><span>No answers, only rewards. Try something, see if it scored, do more of what scored. Chapter 5.</span></div>
+    </div></div>
+    <div class="sec"><span class="tag">Three piles of data</span><div class="cards">
+      <div><strong>Train, 70%</strong><span>The textbook. The model learns from it.</span></div>
+      <div><strong>Validation, 15%</strong><span>Practice exams. Used to pick settings and decide when to stop training.</span></div>
+      <div><strong>Test, 15%</strong><span>The final exam. Opened once, at the very end. Its score is the one you report.</span></div>
+    </div></div>`;
+}
+function tplChapter(p) {
+  const l = LEVELS[p.li];
+  const n = l.steps.filter(s => isDone(s.id)).length;
+  return `
+    <span class="chnum">${l.tag} · ${n}/${l.steps.length} done</span>
+    <h2>${esc(l.title)}</h2>
+    <p class="lead">${esc(l.why)}</p>
+    <p class="muted">${esc(l.plain)}</p>
+    <p><strong>inclue gets:</strong> ${esc(l.gets)}</p>
+    <div class="sec"><span class="tag">You will learn</span><div class="chips">${l.learn.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div></div>
+    <div class="sec"><span class="tag">In this chapter</span><ol class="toc">${l.steps.map((s, si) => `
+      <li><button data-go="${pageIndex(s.id)}"><span class="dot${isDone(s.id) ? " on" : ""}"></span><span>${esc(s.title)}</span><span class="n">${si + 1}</span></button></li>`).join("")}</ol></div>`;
+}
+function tplStep(p) {
+  const l = LEVELS[p.li];
+  const s = l.steps[p.si];
+  const d = state[s.id] || {};
+  const action = d.done
+    ? `<span class="donebadge">Done${d.at ? " " + esc(fmtDate(d.at)) : ""}</span>${canWrite ? `<button class="ghost" id="undo">Mark as not done</button>` : ""}`
+    : (canWrite ? `<button class="primary" id="markdone">Mark done, turn the page</button>` : `<p class="muted">Open this page on claude.ai to mark steps done.</p>`);
+  return `
+    <span class="eyebrow">${l.tag} · step ${p.si + 1} of ${l.steps.length}</span>
+    <h2>${esc(s.title)}</h2>
+    <p class="lead muted">${esc(s.sum)}</p>
+    <div class="sec"><span class="tag">The idea</span><p>${s.idea}</p></div>
+    <div class="sec"><span class="tag">In inclue</span><p>${s.inclue}</p></div>
+    <div class="sec"><span class="tag">Your task</span><ol>${s.task.map(t => `<li>${t}</li>`).join("")}</ol></div>
+    <div class="sec"><span class="tag">Check yourself</span><p class="check">${s.check}</p></div>
+    <div class="meta"><span>learn: ${esc(s.learn)}</span><span>${esc(s.out)}</span></div>
+    ${d.note ? `<p class="note">${esc(d.note)}</p>` : ""}
+    <div class="actions">${action}</div>`;
+}
+
+/* ---------- rendering ---------- */
+let lastSaved = null;
+function render(anim) {
+  const p = PAGES[cur];
+  const el = $("page");
+  el.innerHTML = p.type === "cover" ? tplCover() : p.type === "start1" ? tplStart1() : p.type === "start2" ? tplStart2() : p.type === "chapter" ? tplChapter(p) : tplStep(p);
+  el.classList.remove("in-next", "in-prev");
+  if (anim) { void el.offsetWidth; el.classList.add(anim); }
+  el.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
+  $("markdone")?.addEventListener("click", () => setDone(p.id, true, true));
+  $("undo")?.addEventListener("click", () => setDone(p.id, false, false));
+  const chap = p.li !== undefined ? `${LEVELS[p.li].tag} · ${LEVELS[p.li].short}` : p.title;
+  $("where").textContent = chap;
+  $("count").textContent = `page ${cur + 1} of ${PAGES.length}`;
+  $("prev").disabled = cur === 0;
+  $("next").disabled = cur === PAGES.length - 1;
+  $("prev-lbl").textContent = cur > 0 ? PAGES[cur - 1].title : "";
+  $("next-lbl").textContent = cur < PAGES.length - 1 ? PAGES[cur + 1].title : "";
+  $("bar").style.width = (100 * ALL.filter(s => isDone(s.id)).length / ALL.length) + "%";
+  if (p.type === "cover") startNet(); else stopNet();
+  if ($("drawer").classList.contains("open")) renderDrawer();
+}
+function go(i, anim) {
+  if (i < 0 || i >= PAGES.length || i === cur) return;
+  const dir = anim ?? (i > cur ? "in-next" : "in-prev");
+  cur = i;
+  movedByUser = true;
+  closeDrawer();
+  render(dir);
+  scrollTo({ top: 0, behavior: "auto" });
+  savePos();
+}
+
+/* ---------- position: localStorage for instant reopen, db so it follows you between devices ---------- */
+let saveTimer = null;
+function savePos() {
+  const id = PAGES[cur].id;
+  try { localStorage.setItem(POS_KEY, id); } catch {}
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    if (!db || !canWrite || id === lastSaved) return;
+    try { await db.doc("reader/position").set({ page: id }); lastSaved = id; } catch {}
+  }, 1200);
+}
+
+/* ---------- done ticks ---------- */
+async function setDone(id, done, advance) {
+  const prev = state[id];
+  const body = { ...(prev || {}), done, at: done ? new Date().toISOString() : null };
+  state = { ...state, [id]: body };
+  if (advance) go(cur + 1); else render();
+  if (!db) return;
+  try { await db.doc("steps/" + id).set(body); }
+  catch {
+    state = { ...state, [id]: prev };
+    render();
+    $("status").textContent = "Could not save that. You may only have view access to this page.";
+  }
+}
+
+/* ---------- drawer: contents + glossary ---------- */
+function renderDrawer() {
+  $("tab-contents").setAttribute("aria-selected", drawerTab === "contents");
+  $("tab-gloss").setAttribute("aria-selected", drawerTab === "gloss");
+  const body = $("dbody");
+  if (drawerTab === "contents") {
+    const intro = PAGES.slice(0, 3).map((p, i) => `<button class="cstep${i === cur ? " here" : ""}" data-go="${i}"><span></span><span>${esc(p.title)}</span></button>`).join("");
+    body.innerHTML = `<div class="cgroup">${intro}</div>` + LEVELS.map(l => `
+      <div class="cgroup">
+        <button class="ch" data-go="${pageIndex("ch-" + l.id)}">${esc(l.tag)}: ${esc(l.title)}<span>${l.steps.filter(s => isDone(s.id)).length}/${l.steps.length}</span></button>
+        ${l.steps.map(s => { const i = pageIndex(s.id); return `<button class="cstep${i === cur ? " here" : ""}" data-go="${i}"><span class="dot${isDone(s.id) ? " on" : ""}"></span><span>${esc(s.title)}</span></button>`; }).join("")}
+      </div>`).join("");
+    body.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
+    body.querySelector(".here")?.scrollIntoView({ block: "center" });
+  } else {
+    const q = ($("gsearch")?.value || "").toLowerCase();
+    if (!$("gsearch")) {
+      body.innerHTML = `<input id="gsearch" type="search" placeholder="Search terms, e.g. loss" aria-label="Search the glossary"><div id="glist" class="gl"></div>`;
+      $("gsearch").addEventListener("input", renderGloss);
+    }
+    renderGloss();
+  }
+}
+function renderGloss() {
+  const q = ($("gsearch").value || "").trim().toLowerCase();
+  const html = GLOSSARY.map(([g, terms]) => {
+    const hits = terms.filter(([t, d]) => !q || t.toLowerCase().includes(q) || d.toLowerCase().includes(q));
+    return hits.length ? `<h3>${esc(g)}</h3><dl>${hits.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>` : "";
+  }).join("");
+  $("glist").innerHTML = html || `<p class="muted">No term matches "${esc(q)}".</p>`;
+}
+function openDrawer(tab) {
+  if (tab !== drawerTab) $("dbody").innerHTML = "";
+  drawerTab = tab;
+  $("drawer").classList.add("open");
+  $("shade").hidden = false;
+  renderDrawer();
+  (tab === "gloss" ? $("gsearch") : $("close-drawer")).focus();
+}
+function closeDrawer() { $("drawer").classList.remove("open"); $("shade").hidden = true; }
+$("open-contents").addEventListener("click", () => openDrawer("contents"));
+$("open-gloss").addEventListener("click", () => openDrawer("gloss"));
+$("tab-contents").addEventListener("click", () => openDrawer("contents"));
+$("tab-gloss").addEventListener("click", () => openDrawer("gloss"));
+$("close-drawer").addEventListener("click", closeDrawer);
+$("shade").addEventListener("click", closeDrawer);
+
+/* ---------- turning pages: buttons, keys, swipe ---------- */
+$("prev").addEventListener("click", () => go(cur - 1));
+$("next").addEventListener("click", () => go(cur + 1));
+addEventListener("keydown", e => {
+  if (e.key === "Escape") return closeDrawer();
+  if (e.target.closest("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if ($("drawer").classList.contains("open")) return;
+  if (e.key === "ArrowRight") go(cur + 1);
+  if (e.key === "ArrowLeft") go(cur - 1);
+});
+let sx = null, sy = null;
+$("page").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+$("page").addEventListener("touchend", e => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  sx = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+});
+
+/* ---------- cover network: one column per chapter, one neuron per step ---------- */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let nodes = [], pulses = [], raf = 0, ctx = null, canvas = null;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function layoutNet() {
+  const r = canvas.getBoundingClientRect();
+  const dpr = devicePixelRatio || 1;
+  canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  nodes = [];
+  LEVELS.forEach((l, li) => {
+    const x = (li + 0.5) * (r.width / LEVELS.length);
+    l.steps.forEach((s, si) => nodes.push({ id: s.id, li, x, y: r.height * (0.1 + 0.8 * (l.steps.length === 1 ? 0.5 : si / (l.steps.length - 1))) }));
+  });
+}
+function drawNet(t) {
+  if (!canvas || !canvas.isConnected) return;
+  const r = canvas.getBoundingClientRect();
+  ctx.clearRect(0, 0, r.width, r.height);
+  const line = css("--line"), act = css("--act"), weight = css("--weight"), panel = css("--panel");
+  const nx = firstUndone();
+  for (const a of nodes) for (const b of nodes) {
+    if (b.li !== a.li + 1) continue;
+    const lit = isDone(a.id) && isDone(b.id);
+    ctx.strokeStyle = lit ? act : line; ctx.globalAlpha = lit ? 0.55 : 0.5; ctx.lineWidth = lit ? 1.4 : 0.7;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  if (!reduce) {
+    const lit = nodes.filter(n => isDone(n.id));
+    if (lit.length && Math.random() < 0.08 && pulses.length < 18) {
+      const a = lit[Math.floor(Math.random() * lit.length)];
+      const outs = nodes.filter(b => b.li === a.li + 1);
+      if (outs.length) pulses.push({ a, b: outs[Math.floor(Math.random() * outs.length)], p: 0 });
+    }
+    pulses = pulses.filter(p => (p.p += 0.012) < 1);
+    for (const p of pulses) {
+      ctx.fillStyle = act; ctx.globalAlpha = Math.sin(p.p * Math.PI);
+      ctx.beginPath(); ctx.arc(p.a.x + (p.b.x - p.a.x) * p.p, p.a.y + (p.b.y - p.a.y) * p.p, 2.2, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  for (const n of nodes) {
+    const done = isDone(n.id), isNext = nx && nx.id === n.id;
+    if (done) { ctx.fillStyle = act; ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.arc(n.x, n.y, 12, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+    if (isNext) {
+      const k = reduce ? 0.5 : (Math.sin(t / 400) + 1) / 2;
+      ctx.strokeStyle = act; ctx.globalAlpha = 0.35 + 0.5 * k; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(n.x, n.y, 10 + 3 * k, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = done ? act : panel; ctx.strokeStyle = done || isNext ? act : weight; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(n.x, n.y, 6, 0, 7); ctx.fill(); ctx.stroke();
+  }
+  if (!reduce) raf = requestAnimationFrame(drawNet);
+}
+function startNet() {
+  cancelAnimationFrame(raf);
+  canvas = $("net"); ctx = canvas.getContext("2d");
+  layoutNet();
+  canvas.addEventListener("click", e => {
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = null, bd = 900;
+    for (const n of nodes) { const d = (n.x - x) ** 2 + (n.y - y) ** 2; if (d < bd) { bd = d; best = n; } }
+    if (best) go(pageIndex(best.id));
+  });
+  raf = requestAnimationFrame(drawNet);
+}
+function stopNet() { cancelAnimationFrame(raf); canvas = null; }
+addEventListener("resize", () => { if (canvas) { layoutNet(); if (reduce) drawNet(0); } });
+
+/* ---------- boot ---------- */
+try { const saved = localStorage.getItem(POS_KEY); if (saved && pageIndex(saved) >= 0) { cur = pageIndex(saved); lastSaved = saved; } } catch {}
+render();
+
+(async () => {
+  db = window.claude ? await window.claude.use("db") : null;
+  if (!db) { $("status").textContent = "Progress is not saved in this view. Open the page on claude.ai to keep your place and ticks."; return; }
+  const user = await window.claude.use("user");
+  const can = user ? await user.can("data.write") : null;
+  canWrite = can !== false;
+  render();
+  try {
+    const pos = await db.doc("reader/position").get();
+    const id = pos.exists ? pos.data().page : null;
+    if (id && pageIndex(id) >= 0) { lastSaved = id; if (!movedByUser && pageIndex(id) !== cur) { cur = pageIndex(id); render("in-next"); } }
+  } catch {}
+  const timer = setTimeout(() => { $("status").textContent = "Saved progress can't be reached yet."; }, 10000);
+  db.collection("steps").onSnapshot(snap => {
+    const next = {};
+    snap.docs.forEach(d => { next[d.id] = d.data(); });
+    state = next;
+    if (!snap.metadata.fromCache) { clearTimeout(timer); $("status").textContent = canWrite ? "Your place and ticks are saved." : "View only."; }
+    render();
+  }, err => { clearTimeout(timer); $("status").textContent = "Saved progress is unavailable (" + err.code + ")."; });
+})();
+</script>
