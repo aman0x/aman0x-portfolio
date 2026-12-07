@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, KeyboardEvent, ReactNode } from 'react';
-import { commands, commandList, getCommand } from '@/lib/commands';
+import { commandList, getCommand } from '@/lib/commands';
 import { getFile, listDirectory, files } from '@/lib/files';
 import DotImage from './DotImage';
 import NotepadEditor from './NotepadEditor';
@@ -13,11 +13,7 @@ interface HistoryItem {
 
 const WELCOME_MESSAGE = `aman0x.sh — 'help' for all commands · 'experience' for work history · 'learn' for the build directory`;
 
-interface TerminalProps {
-  onToggleVersion: () => void;
-}
-
-export default function Terminal({ onToggleVersion }: TerminalProps) {
+export default function Terminal() {
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
@@ -29,7 +25,7 @@ export default function Terminal({ onToggleVersion }: TerminalProps) {
   const terminalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   }, []);
 
   useEffect(() => {
@@ -243,7 +239,7 @@ export default function Terminal({ onToggleVersion }: TerminalProps) {
   };
 
   return (
-    <div className="h-screen bg-[var(--terminal-bg)] flex flex-col overflow-hidden">
+    <div className="h-[min(640px,80dvh)] bg-[var(--terminal-bg)] flex flex-col overflow-hidden font-mono text-[var(--terminal-text)]">
       <div className="scanline" />
 
       {editorFile && (
@@ -269,12 +265,6 @@ export default function Terminal({ onToggleVersion }: TerminalProps) {
             aman0x — bash
           </span>
         </div>
-        <button
-          onClick={onToggleVersion}
-          className="px-2 py-0.5 text-[11px] md:text-sm bg-[var(--terminal-yellow)]/20 text-[var(--terminal-yellow)] rounded hover:bg-[var(--terminal-yellow)]/30 transition-colors"
-        >
-          Notepad++
-        </button>
       </header>
 
       <div
@@ -309,7 +299,7 @@ export default function Terminal({ onToggleVersion }: TerminalProps) {
                 </p>
 
                 <p className="text-[var(--terminal-text)] opacity-60 text-[11px] md:text-xs mt-0.5">
-                  11+ years <span className="opacity-40">·</span> ex-VP Technology ×2{' '}
+                  12+ years <span className="opacity-40">·</span> ex-VP Technology ×2{' '}
                   <span className="opacity-40">·</span> Delhi, India
                 </p>
 

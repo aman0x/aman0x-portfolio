@@ -248,7 +248,7 @@ export const commands: Record<string, CommandOutput> = {
           <p className="text-[var(--terminal-text)] opacity-40">───────────────────</p>
           <p><span className="text-[var(--terminal-purple)]">Role</span>: Senior Full Stack Engineer</p>
           <p><span className="text-[var(--terminal-purple)]">Prev</span>: VP Technology ×2 (Siloho, ftcash)</p>
-          <p><span className="text-[var(--terminal-purple)]">XP</span>: 11+ years</p>
+          <p><span className="text-[var(--terminal-purple)]">XP</span>: 12+ years</p>
           <p><span className="text-[var(--terminal-purple)]">Team</span>: scaled orgs to 40+ engineers</p>
           <p><span className="text-[var(--terminal-purple)]">Location</span>: Delhi, India</p>
           <p><span className="text-[var(--terminal-purple)]">Stack</span>: Python, React, Django, K8s</p>
@@ -271,7 +271,7 @@ export const commands: Record<string, CommandOutput> = {
       <div className="space-y-2 text-sm">
         <p className="text-[var(--terminal-yellow)]">{'// About'}</p>
         <p className="opacity-90">
-          Engineering leader with <span className="text-[var(--terminal-cyan)]">11+ years</span> building
+          Engineering leader with <span className="text-[var(--terminal-cyan)]">12+ years</span> building
           and scaling commercially successful products from zero — across fintech, OTT, travel,
           interior design and industrial data.
         </p>
@@ -297,7 +297,7 @@ export const commands: Record<string, CommandOutput> = {
   experience: {
     content: (
       <div className="space-y-2 text-sm">
-        <p className="text-[var(--terminal-yellow)]">{'// Experience — 11+ years'}</p>
+        <p className="text-[var(--terminal-yellow)]">{'// Experience — 12+ years'}</p>
 
         <div className="border-l border-[var(--terminal-green)] pl-2">
           <p className="text-[var(--terminal-cyan)] font-medium">Senior Full Stack Engineer @ Cloudastra</p>
@@ -497,7 +497,7 @@ export const commands: Record<string, CommandOutput> = {
   social: {
     content: (
       <div className="space-y-1 text-sm">
-        <p className="text-[var(--terminal-yellow)]">// Social</p>
+        <p className="text-[var(--terminal-yellow)]">{'// Social'}</p>
         <p><span className="text-[var(--terminal-purple)]">GitHub</span> <a href="https://github.com/aman0x" target="_blank" rel="noopener noreferrer" className="text-[var(--terminal-cyan)]">→ github.com/aman0x</a></p>
         <p><span className="text-[var(--terminal-purple)]">LinkedIn</span> <a href="https://linkedin.com/in/aman0x" target="_blank" rel="noopener noreferrer" className="text-[var(--terminal-cyan)]">→ linkedin.com/in/aman0x</a></p>
         <p><span className="text-[var(--terminal-purple)]">Website</span> <a href="https://aman0x.com" target="_blank" rel="noopener noreferrer" className="text-[var(--terminal-cyan)]">→ aman0x.com</a></p>
@@ -508,7 +508,7 @@ export const commands: Record<string, CommandOutput> = {
   resume: {
     content: (
       <div className="space-y-1 text-sm">
-        <p className="text-[var(--terminal-yellow)]">// Resume</p>
+        <p className="text-[var(--terminal-yellow)]">{'// Resume'}</p>
         <p><a href="/Aman-Chandel-Resume.pdf" download className="text-[var(--terminal-green)]">Download Resume (PDF)</a></p>
       </div>
     ),

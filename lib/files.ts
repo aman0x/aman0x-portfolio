@@ -11,7 +11,7 @@ export const files: Record<string, FileContent> = {
     content: `# Aman Singh Chandel
 ## Engineering Leader | Senior Full Stack Engineer
 
-11+ years building and scaling commercially successful products from zero —
+12+ years building and scaling commercially successful products from zero —
 across fintech, OTT streaming, travel, interior design and industrial data.
 
 Two tenures as VP Technology: built one engineering team from scratch to 12+,
@@ -157,8 +157,8 @@ Type \`msg your message here\` to reach me directly.
     content: `{
   "programming_languages": {
     "expert": ["Python", "TypeScript", "JavaScript"],
-    "proficient": ["PHP", "SQL", "Java"],
-    "years": "11+"
+    "proficient": ["PHP", "SQL"],
+    "years": "12+"
   },
   "frontend": {
     "frameworks": ["React", "Next.js", "Vue.js"],
@@ -438,7 +438,7 @@ Python, WebSocket, Blender Python API
     language: 'md',
     content: `# aman0x
 
-VP Technology | 11+ Years | Full Stack | AI/ML | 3D
+VP Technology | 12+ Years | Full Stack | AI/ML | 3D
 
 ## Commands
 help, about, experience, skills, projects, contact

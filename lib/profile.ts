@@ -12,7 +12,7 @@ export const profile = {
   currentRole: 'Senior Full Stack Engineer',
   currentCompany: 'Cloudastra',
   formerTitle: 'ex-VP Technology',
-  years: '11+',
+  years: '12+',
   location: 'Delhi, India',
   email: 'amanchandel4@gmail.com',
   phone: '+91 7905400369',
