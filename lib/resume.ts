@@ -14,7 +14,7 @@ export const skillGroups: { group: string; items: Skill[] }[] = [
     group: 'AI & data',
     items: [
       { name: 'DLT pipelines', since: 2023, at: ['Cloudastra'], log: [['Cloudastra', 'Multi-tenant pipelines, custom transformers'], ['Cloudastra', 'Connectors for SQL, REST and Python']], demo: { href: '#keyward', label: 'Build a pipeline' } },
-      { name: 'MCP / AI assistants', since: 2023, at: ['Cloudastra', 'autopilot', 'inclue'], log: [['Cloudastra', 'Assistant that builds pipelines from chat'], ['autopilot', 'Job + growth agents, I approve'], ['inclue', 'Claude Code skills write stories + posters']], demo: { href: '#agents', label: 'Run the agents' } },
+      { name: 'MCP / AI assistants', since: 2023, at: ['Cloudastra', 'autopilot', 'inclue'], log: [['Cloudastra', 'Assistant that builds pipelines from chat'], ['autopilot', 'Growth agents for my game, I approve'], ['inclue', 'Claude Code skills write stories + posters']], demo: { href: '#agents', label: 'Run the agents' } },
       { name: 'MLflow', since: 2023, at: ['Cloudastra'], log: [['Cloudastra', 'Experiment tracking + model registry']] },
       { name: 'Spark', since: 2023, at: ['Cloudastra'], log: [['Cloudastra', 'Data processing in Key Ward']] },
       { name: 'Superset', since: 2023, at: ['Cloudastra'], log: [['Cloudastra', 'Custom React/TS plugins'], ['Cloudastra', 'Dashboards from GitHub, Jira, SonarQube']] },
@@ -29,7 +29,7 @@ export const skillGroups: { group: string; items: Skill[] }[] = [
       { name: 'Django', since: 2019, at: ['ftcash', 'Siloho', 'Cloudastra'], log: [['ftcash', 'Payments and lending APIs'], ['Siloho', 'App + internal tools'], ['Cloudastra', 'NBFC lending platform']] },
       { name: 'FastAPI / Flask', since: 2023, at: ['Cloudastra', 'ModelCraft'], log: [['Cloudastra', 'Key Ward services'], ['ModelCraft', 'Floor plan → walls, doors, rooms API']] },
       { name: 'PostgreSQL', since: 2019, at: ['ftcash', 'Siloho', 'Cloudastra', 'Notes'], log: [['ftcash', 'Loans and billing data'], ['Siloho', 'Main database'], ['Cloudastra', 'Platform + client apps'], ['Notes', 'Neon Postgres']] },
-      { name: 'Queues & workers', since: 2016, at: ['Mswipe', 'Eros Now', 'Cloudastra', 'autopilot'], log: [['Mswipe', 'Offline flight payments, synced on landing'], ['Eros Now', 'RabbitMQ for bulk data'], ['Cloudastra', 'Temporal + Celery workflows'], ['autopilot', 'n8n schedules run the agents']], demo: { href: '#pos', label: 'Try the offline queue' } },
+      { name: 'Queues & workers', since: 2016, at: ['Mswipe', 'Eros Now', 'Cloudastra', 'autopilot'], log: [['Mswipe', 'Offline flight payments, synced on landing'], ['Eros Now', 'RabbitMQ for bulk data'], ['Cloudastra', 'Temporal + Celery workflows'], ['autopilot', 'n8n schedules run the agents']] },
       { name: 'PHP', since: 2014, at: ['Qtriangle', 'Mswipe', 'Eros Now'], log: [['Qtriangle', 'E-commerce platforms'], ['Mswipe', 'POS platform'], ['Eros Now', 'Legacy APIs, then migrated']] },
     ],
   },
@@ -173,8 +173,8 @@ export const sideProjects = [
     demo: '#agents',
     stack: ['Node', 'n8n', 'SQLite', 'Telegram'],
     commits: [
-      'feat(jobs): scout, applier, follow-up agents',
-      'feat(inclue): SEO, content, video, poster agents',
+      'feat: SEO, writer, poster, video agents',
+      'feat: n8n runs them on a schedule',
       'feat: drafts go to Notes, I approve',
       'sec: secrets in Keychain, kill switch, action ledger',
     ],

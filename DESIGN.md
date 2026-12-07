@@ -20,10 +20,9 @@ Base: Notes design system (night-sky navy, one yellow accent, Nunito + Fraunces)
  Header      photo · name · role · open-to badge · CV · Contact (sticky)
  HeroPipeline "Query my career" (page starts here): SQL console + chips
              → scan/filter/aggregate → live results; click = lineage; CTAs
- Ch 1  2026  inclue      · Train a model in the browser (TrainDemo)
- Ch 2  2023  Key Ward    · Chat → plan → pipeline nodes (KeywardDemo)
- Ch 3  2026  autopilot   · Agents with an approval gate (AgentsDemo)
- Ch 4  2016  Mswipe      · Offline payment queue        (PosDemo)
+ Ch 1  2023  Key Ward    · Chat → plan → pipeline nodes (KeywardDemo)
+ Ch 2  2026  inclue      · Train a model in the browser (TrainDemo)
+ Ch 3  2026  autopilot   · Growth agents + approval inbox (AgentsDemo)
  Experience  to-scale bar + vertical timeline
  Skills      tap a skill → since, where, timeline
  Terminal    in-page fun mode, loads on click
@@ -35,7 +34,6 @@ Mobile 390: one column, story above demo, bar collapses to name + CV.
 ## 3. Demos
 | Demo | First action | What it shows |
 |---|---|---|
-| `PosDemo` | Tap an item to pay at 35,000 ft | Offline queue, retry with backoff, idempotency, sync on landing |
 | `KeywardDemo` | Pick a goal | Assistant intake → plan approval → nodes on canvas → run → self-heal → chart approval; MCP tool log |
 | `TrainDemo` | Label clues, then Train | Bag-of-words logistic regression, loss curve, baseline, live prediction + word weights |
 | `AgentsDemo` | Paste a job, Run scout | Keyword match score, drafted note, human Approve gate, ledger log |

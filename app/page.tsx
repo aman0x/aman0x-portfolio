@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import DemoFrame from '@/components/site/DemoFrame';
-import PosDemo from '@/components/site/PosDemo';
 import KeywardDemo from '@/components/site/KeywardDemo';
 import TrainDemo from '@/components/site/TrainDemo';
 import AgentsDemo from '@/components/site/AgentsDemo';
@@ -94,37 +93,9 @@ export default function Home() {
 
         <div className="band">
           <DemoFrame
-            id="train"
-            chapter="Chapter 1"
-            year="2026"
-            company="inclue"
-            title="Train a model, right here"
-            story={<p>My game&apos;s reviewers judge AI clues. A model learns from them. <span className="text-fg">Try it.</span></p>}
-            proof={['368 real clues, 241 kept', 'Built from scratch']}
-            how={
-              <>
-                <Arch lines={`clue text ─▶ tokenize ─▶ bag of words ─▶ w·x + b ─▶ sigmoid ─▶ keep?
-                                              ▲
-                       gradient descent on cross-entropy loss`} />
-                <Code>{`for (const [x, y] of data) {
-    const p = sigmoid(dot(w, x) + b)
-    const err = p - y
-    w = w.map((wi, i) => wi - lr * err * x[i])
-    b -= lr * err
-  }`}</Code>
-                <Notes items={['Always beat a dumb baseline first, write the number down', 'Split by answer, not by row, so tests are honest', 'Test set opened once, at the end']} />
-              </>
-            }
-          >
-            <TrainDemo />
-          </DemoFrame>
-        </div>
-
-        <div className="band">
-          <DemoFrame
             id="keyward"
             wide
-            chapter="Chapter 2"
+            chapter="Chapter 1"
             year="2023 – now"
             company="Cloudastra · Key Ward"
             title="Ask in plain English, get a data pipeline"
@@ -165,63 +136,60 @@ export default function Home() {
 
         <div className="band">
           <DemoFrame
-            id="agents"
-            chapter="Chapter 3"
+            id="train"
+            chapter="Chapter 2"
             year="2026"
-            company="autopilot"
-            title="AI agents that ask before they act"
-            story={<p>Agents run my job search. They draft, I approve. <span className="text-fg">Paste a role.</span></p>}
-            proof={['Approval inbox', 'Kill switch']}
+            company="inclue"
+            title="Train a model, right here"
+            story={<p>My game&apos;s reviewers judge AI clues. A model learns from them. <span className="text-fg">Try it.</span></p>}
+            proof={['368 real clues, 241 kept', 'Built from scratch']}
             how={
               <>
-                <Arch lines={`n8n schedule ─▶ Scout ─▶ Matcher ─▶ Applier ─▶ Notes inbox
-                                                       │
-                                           you: approve / reject
-                                                       │
-                                    Follow-up ◀── approved
-               every step ─▶ ledger.db      pause.sh ─▶ kill switch`} />
-                <Code>{`if (paused(agent)) return log('paused')
-  const draft = await applier.draft(job)
-  await notes.inbox.add(draft, { needs: 'approval' })
-  // nothing is sent until a human approves`}</Code>
-                <Notes items={['This demo scores keywords in your browser', 'The real agents run on n8n, behind the same approval gate']} />
+                <Arch lines={`clue text ─▶ tokenize ─▶ bag of words ─▶ w·x + b ─▶ sigmoid ─▶ keep?
+                                              ▲
+                       gradient descent on cross-entropy loss`} />
+                <Code>{`for (const [x, y] of data) {
+    const p = sigmoid(dot(w, x) + b)
+    const err = p - y
+    w = w.map((wi, i) => wi - lr * err * x[i])
+    b -= lr * err
+  }`}</Code>
+                <Notes items={['Always beat a dumb baseline first, write the number down', 'Split by answer, not by row, so tests are honest', 'Test set opened once, at the end']} />
               </>
             }
           >
-            <AgentsDemo />
+            <TrainDemo />
           </DemoFrame>
         </div>
 
         <div className="band">
           <DemoFrame
-            id="pos"
-            chapter="Chapter 4"
-            year="2016"
-            company="Mswipe"
-            title="Payments that work at 35,000 ft"
-            story={<p>Card payments with no network, synced on landing. <span className="text-fg">Pay, then land.</span></p>}
-            proof={['Vistara, Jet Airways', 'No lost or double payments']}
+            id="agents"
+            chapter="Chapter 3"
+            year="2026"
+            company="autopilot"
+            title="Agents do the work. I sign off."
+            story={<p>Four agents grow my game. Nothing ships until I approve. <span className="text-fg">Give them a job.</span></p>}
+            proof={['Approval inbox', 'Kill switch + ledger']}
             how={
               <>
-                <Arch lines={`tap card ─▶ local queue (device) ─▶ online? ── no ─▶ wait
-                                    │ yes
-                                    ▼
-                       POST /tx  (Idempotency-Key = tx id)
-                          │ timeout            │ 200
-                          ▼                    ▼
-                retry, backoff ×2         mark synced`} />
-                <Code>{`async function send(tx) {
-    for (let n = 0; ; n++) {
-      const ok = await post('/tx', tx, { idem: tx.id })
-      if (ok) return markSynced(tx)
-      await sleep(400 * 2 ** n)
-    }
-  }`}</Code>
-                <Notes items={['Idempotency key: retries never charge twice', 'Exponential backoff: no retry storm on landing', 'Queue persisted on device first, network second']} />
+                <Arch lines={`n8n schedule ─▶ SEO · Writer · Poster · Video
+                         │
+                   drafts ─▶ Notes inbox
+                         │
+              you: approve / reject
+                         │
+         approved ─▶ inclue.in · Instagram · YouTube
+   every step ─▶ ledger.db      pause.sh ─▶ kill switch`} />
+                <Code>{`if (paused(agent)) return log('paused')
+const draft = await agent.run(job)
+if (draft.publishes) await notes.inbox.add(draft, { needs: 'approval' })
+await ledger.write(agent, draft)`}</Code>
+                <Notes items={['This demo runs in your browser with sample drafts', 'The real agents run on n8n behind the same gate']} />
               </>
             }
           >
-            <PosDemo />
+            <AgentsDemo />
           </DemoFrame>
         </div>
 

@@ -1,162 +1,189 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-const SAMPLE_JD = `Staff Engineer, Data Platform
-Lead the design of our multi-tenant data platform. Python, Spark and Kubernetes in production. Experience with MLflow, data versioning and React dashboards is a plus. You will mentor engineers and own the roadmap. Nice to have: Kafka, Terraform.`;
+type AgentKey = 'seo' | 'writer' | 'poster' | 'video';
+type Status = 'idle' | 'working' | 'drafted' | 'blocked';
+type Draft = { id: number; agent: AgentKey; title: string; body: string; to: string; state: 'pending' | 'approved' | 'rejected' };
 
-const HAVE: Record<string, string> = {
-  python: 'Python', typescript: 'TypeScript', javascript: 'JavaScript', react: 'React', next: 'Next.js', vue: 'Vue',
-  django: 'Django', flask: 'Flask', node: 'Node.js', spark: 'Spark', airbyte: 'Airbyte', mlflow: 'MLflow',
-  lakefs: 'LakeFS', superset: 'Superset', kubernetes: 'Kubernetes', k8s: 'Kubernetes', gke: 'GKE', docker: 'Docker',
-  argocd: 'ArgoCD', helm: 'Helm', aws: 'AWS', gcp: 'GCP', postgresql: 'PostgreSQL', postgres: 'PostgreSQL',
-  mongodb: 'MongoDB', redis: 'Redis', elasticsearch: 'Elasticsearch', rabbitmq: 'RabbitMQ', celery: 'Celery',
-  temporal: 'Temporal', keycloak: 'Keycloak', payments: 'Payments', lending: 'Lending', fintech: 'Fintech',
-  versioning: 'Data versioning', 'multi-tenant': 'Multi-tenant', mentor: 'Mentoring', mentoring: 'Mentoring',
-  hiring: 'Hiring', roadmap: 'Roadmaps', leadership: 'Leadership', lead: 'Leadership', ml: 'ML', mlops: 'MLOps',
-  agents: 'AI agents', llm: 'LLMs', d3: 'D3', dashboards: 'Dashboards', blender: 'Blender', '3d': '3D',
-};
-
-const KNOWN_GAPS = ['kafka', 'terraform', 'rust', 'go', 'golang', 'java', 'scala', 'snowflake', 'databricks', 'swift', 'kotlin', 'flutter', 'azure', 'dbt', 'airflow'];
-
-type Step = 'idle' | 'scout' | 'match' | 'draft' | 'waiting' | 'approved' | 'rejected';
-
-const AGENTS = [
-  { key: 'scout', name: 'Job Scout', does: 'reads the role' },
-  { key: 'match', name: 'Matcher', does: 'scores the fit' },
-  { key: 'draft', name: 'Applier', does: 'drafts a note' },
-  { key: 'waiting', name: 'You', does: 'approve or not' },
+const AGENTS: { key: AgentKey; name: string; icon: string }[] = [
+  { key: 'seo', name: 'SEO Checker', icon: '🔎' },
+  { key: 'writer', name: 'Writer', icon: '✍️' },
+  { key: 'poster', name: 'Poster', icon: '🎨' },
+  { key: 'video', name: 'Video Maker', icon: '🎬' },
 ];
 
-const ORDER: Step[] = ['scout', 'match', 'draft', 'waiting'];
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const JOBS: { label: string; plan: { agent: AgentKey; title: string; body: string; to: string; rogue?: boolean }[] }[] = [
+  {
+    label: 'Launch a new story',
+    plan: [
+      { agent: 'writer', title: 'Story page copy', body: '“The Lion and the Mouse”: 6 scenes, narrated, 4 min read', to: 'inclue.in' },
+      { agent: 'seo', title: 'Meta + keywords', body: 'title 58 chars · 3 internal links · “bedtime story for kids”', to: 'inclue.in' },
+      { agent: 'poster', title: 'Cover poster', body: '1080×1350 · brand colours · lion + mouse', to: 'Instagram' },
+      { agent: 'video', title: '30s trailer', body: 'scenes 1–3 + narration, captions on', to: 'YouTube', rogue: true },
+    ],
+  },
+  {
+    label: 'Weekly SEO check',
+    plan: [
+      { agent: 'seo', title: 'Fix 3 pages', body: '2 missing descriptions · 1 slow image (1.2 MB → 180 KB)', to: 'inclue.in' },
+      { agent: 'writer', title: 'Refresh FAQ', body: '4 questions people search for, short answers', to: 'inclue.in', rogue: true },
+    ],
+  },
+  {
+    label: 'New card category',
+    plan: [
+      { agent: 'writer', title: '40 clues: “Bollywood”', body: 'checked by the clue model · 31 kept, 9 cut', to: 'inclue.in' },
+      { agent: 'poster', title: 'Category icon + post', body: 'icon set + carousel of 5 cards', to: 'Instagram', rogue: true },
+      { agent: 'video', title: 'How to play reel', body: '15s, vertical, music on', to: 'YouTube' },
+    ],
+  },
+];
 
-function analyse(jd: string) {
-  const text = jd.toLowerCase();
-  const toks = new Set(text.split(/[^a-z0-9+\-]+/).filter(Boolean));
-  const has = new Set<string>();
-  for (const [k, v] of Object.entries(HAVE)) if (toks.has(k)) has.add(v);
-  const gaps = KNOWN_GAPS.filter((g) => toks.has(g));
-  const total = has.size + gaps.length;
-  const score = total ? Math.round((has.size / total) * 100) : 0;
-  const title = jd.split('\n').find((l) => l.trim())?.trim().slice(0, 60) ?? 'this role';
-  return { has: [...has], gaps, score, title };
-}
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const now = () => new Date().toTimeString().slice(0, 8);
 
 export default function AgentsDemo() {
-  const [jd, setJd] = useState(SAMPLE_JD);
-  const [step, setStep] = useState<Step>('idle');
+  const [job, setJob] = useState<number | null>(null);
+  const [status, setStatus] = useState<Record<AgentKey, Status>>({ seo: 'idle', writer: 'idle', poster: 'idle', video: 'idle' });
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [ledger, setLedger] = useState<string[]>(['agents ready · waiting for a job']);
   const [paused, setPaused] = useState(false);
-  const [ledger, setLedger] = useState<string[]>([]);
-  const [result, setResult] = useState<ReturnType<typeof analyse> | null>(null);
+  const [running, setRunning] = useState(false);
+  const pausedRef = useRef(false);
+  const id = useRef(0);
 
-  const log = (l: string) => setLedger((all) => [...all.slice(-12), l]);
-  const busy = step === 'scout' || step === 'match' || step === 'draft';
+  const log = (l: string) => setLedger((all) => [...all.slice(-7), `${now()}  ${l}`]);
 
-  const run = async () => {
-    if (paused) {
-      log('⏸ agents paused · nothing ran');
+  const run = async (j: number) => {
+    if (running) return;
+    setJob(j);
+    setDrafts([]);
+    setStatus({ seo: 'idle', writer: 'idle', poster: 'idle', video: 'idle' });
+    if (pausedRef.current) {
+      log('⏸ kill switch on · nothing ran');
       return;
     }
-    setLedger([]);
-    const r = analyse(jd);
-    setStep('scout');
-    log(`scout   · read "${r.title}"`);
-    await wait(650);
-    setStep('match');
-    setResult(r);
-    log(`matcher · ${r.has.length} skills match, ${r.gaps.length} gaps · ${r.score}%`);
-    await wait(650);
-    setStep('draft');
-    log('applier · drafted note → Notes inbox');
-    await wait(650);
-    setStep('waiting');
-    log('gate    · waiting for a human');
+    setRunning(true);
+    log(`job: ${JOBS[j].label.toLowerCase()}`);
+    for (const step of JOBS[j].plan) {
+      if (pausedRef.current) {
+        log('⏸ kill switch · stopped mid-run');
+        break;
+      }
+      setStatus((s) => ({ ...s, [step.agent]: 'working' }));
+      await wait(650);
+      if (step.rogue) {
+        setStatus((s) => ({ ...s, [step.agent]: 'blocked' }));
+        log(`✋ ${step.agent} tried to publish to ${step.to} · blocked, needs approval`);
+        await wait(500);
+      }
+      setStatus((s) => ({ ...s, [step.agent]: 'drafted' }));
+      setDrafts((d) => [...d, { id: ++id.current, agent: step.agent, title: step.title, body: step.body, to: step.to, state: 'pending' }]);
+      log(`${step.agent} → inbox: ${step.title.toLowerCase()}`);
+    }
+    setRunning(false);
   };
 
-  const decide = (ok: boolean) => {
-    setStep(ok ? 'approved' : 'rejected');
-    log(ok ? 'you     · approved ✓ · follow-up set for 5 days' : 'you     · rejected · draft deleted, nothing sent');
+  const decide = (d: Draft, ok: boolean) => {
+    if (d.state !== 'pending') return;
+    setDrafts((all) => all.map((x) => (x.id === d.id ? { ...x, state: ok ? 'approved' : 'rejected' } : x)));
+    log(ok ? `✓ approved · published to ${d.to}` : `✗ rejected · ${d.agent} will redo it`);
   };
 
-  const draft = result
-    ? `Hi, I saw "${result.title}". I've built this kind of thing: ${result.has.slice(0, 4).join(', ') || 'products from zero'}. ` +
-      `Most recently a multi-tenant data platform at Cloudastra; before that I led teams of 40+ as VP Technology. ` +
-      (result.gaps.length ? `I haven't used ${result.gaps.slice(0, 2).join(' or ')} in production, but I pick up tools fast. ` : '') +
-      `Happy to talk. · Aman`
-    : '';
+  const toggleKill = () => {
+    const next = !paused;
+    pausedRef.current = next;
+    setPaused(next);
+    log(next ? '⏸ kill switch on · all agents paused' : '▶ kill switch off');
+  };
 
-  const stepIdx = ORDER.indexOf(step === 'approved' || step === 'rejected' ? 'waiting' : step);
+  const pending = drafts.filter((d) => d.state === 'pending').length;
+  const shipped = drafts.filter((d) => d.state === 'approved').length;
+  const icon = (k: AgentKey) => AGENTS.find((a) => a.key === k)?.icon;
 
   return (
     <div className="space-y-4">
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <label htmlFor="jd" className="text-xs text-muted">1 · Paste the role you&apos;re hiring for</label>
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-muted">
-            <input type="checkbox" checked={paused} onChange={(e) => setPaused(e.target.checked)} className="accent-[var(--coral)]" />
-            kill switch
-          </label>
-        </div>
-        <textarea
-          id="jd"
-          value={jd}
-          onChange={(e) => setJd(e.target.value)}
-          rows={4}
-          className="w-full resize-none rounded-2xl border border-line bg-black/20 px-4 py-3 text-[13px] outline-none focus:border-accent/50"
-        />
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-muted">Give them a job:</span>
+        {JOBS.map((j, i) => (
+          <button
+            key={j.label}
+            type="button"
+            onClick={() => run(i)}
+            disabled={running}
+            aria-pressed={job === i}
+            className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${job === i ? 'border-accent/60 bg-sel text-accent' : 'border-line hover:border-accent/40'} disabled:opacity-50`}
+          >
+            {j.label}
+          </button>
+        ))}
       </div>
 
-      <ol className="grid grid-cols-4 gap-1.5">
-        {AGENTS.map((a, i) => (
-          <li
-            key={a.key}
-            className={`rounded-xl border px-2 py-2 text-center transition ${
-              stepIdx === i && step !== 'approved' && step !== 'rejected'
-                ? i === 3 ? 'border-accent bg-sel' : 'border-sky bg-sky/15'
-                : stepIdx > i || step === 'approved'
-                  ? 'border-mint/40 bg-mint/10'
-                  : step === 'rejected' && i === 3 ? 'border-coral/50 bg-coral/10' : 'border-line'
-            }`}
-          >
-            <span className="block text-[11px] font-bold sm:text-xs">{a.name}</span>
-            <span className="hidden text-[10px] text-muted sm:block">{a.does}</span>
-          </li>
-        ))}
-      </ol>
-
-      <button type="button" onClick={run} disabled={busy || step === 'waiting'} className="ds-btn ds-btn--primary">
-        {busy ? 'Agents working…' : '▶ Run agents'}
-      </button>
-
-      {result && stepIdx >= 1 && (
-        <div className="pop-in rounded-2xl border border-line bg-black/20 p-3">
-          <div className="flex items-center gap-3">
-            <span className="font-heading text-3xl font-bold text-accent">{result.score}%</span>
-            <span className="text-xs text-muted">keyword fit · runs in your browser, no LLM</span>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-1 text-xs">
-            {result.has.map((h) => <span key={h} className="rounded-full bg-mint/15 px-2 py-0.5 text-mint">✓ {h}</span>)}
-            {result.gaps.map((g) => <span key={g} className="rounded-full bg-coral/15 px-2 py-0.5 text-coral">✗ {g}</span>)}
-          </div>
-        </div>
-      )}
-
-      {result && stepIdx >= 3 && (
-        <div className="pop-in rounded-2xl border border-accent/40 bg-sel p-3">
-          <p className="mb-1 text-xs font-bold text-accent">📝 Draft in Notes inbox</p>
-          <p className="text-[13px]">{draft}</p>
-          {step === 'waiting' && (
-            <div className="mt-3 flex gap-2">
-              <button type="button" onClick={() => decide(true)} className="ds-btn ds-btn--primary">Approve</button>
-              <button type="button" onClick={() => decide(false)} className="ds-btn ds-btn--ghost">Reject</button>
+      <div className="grid grid-cols-4 gap-2">
+        {AGENTS.map((a) => {
+          const s = status[a.key];
+          const tone = s === 'working' ? 'border-sky/60 bg-sky/10' : s === 'drafted' ? 'border-mint/50 bg-mint/10' : s === 'blocked' ? 'border-coral/60 bg-coral/10' : 'border-line bg-card/40';
+          return (
+            <div key={a.key} className={`rounded-xl border p-2.5 text-center transition ${tone} ${paused ? 'opacity-40' : ''}`}>
+              <div className={`text-xl ${s === 'working' ? 'animate-bounce' : ''}`}>{a.icon}</div>
+              <div className="mt-1 truncate text-[11px] font-bold">{a.name}</div>
+              <div className={`font-mono text-[10px] ${s === 'blocked' ? 'text-coral' : s === 'drafted' ? 'text-mint' : s === 'working' ? 'text-sky' : 'text-muted'}`}>
+                {paused ? 'paused' : s === 'blocked' ? 'blocked ✋' : s}
+              </div>
             </div>
-          )}
-        </div>
-      )}
+          );
+        })}
+      </div>
 
-      <div className="ds-log min-h-20 text-muted" aria-live="polite">
-        {ledger.length ? ledger.map((l, i) => <div key={i} className={l.includes('✓') ? 'text-mint' : ''}>{l}</div>) : <div>ledger empty</div>}
+      <div className="rounded-2xl border border-line bg-black/20 p-3">
+        <div className="mb-2 flex items-center justify-between text-xs">
+          <span className="font-bold">📥 Approval inbox</span>
+          <span className="text-muted">{pending} waiting · {shipped} shipped</span>
+        </div>
+        {drafts.length === 0 ? (
+          <p className="py-6 text-center text-sm text-muted">{running ? 'Agents are working…' : 'Pick a job. Drafts land here.'}</p>
+        ) : (
+          <ul className="space-y-2">
+            {drafts.map((d) => (
+              <li
+                key={d.id}
+                className={`pop-in flex items-center gap-3 rounded-xl border p-2.5 ${d.state === 'approved' ? 'border-mint/40 bg-mint/5' : d.state === 'rejected' ? 'border-line opacity-50' : 'border-line bg-card/60'}`}
+              >
+                <span className="text-lg">{icon(d.agent)}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold">{d.title} <span className="font-normal text-muted">→ {d.to}</span></p>
+                  <p className="truncate text-xs text-muted">{d.body}</p>
+                </div>
+                {d.state === 'pending' ? (
+                  <div className="flex shrink-0 gap-1">
+                    <button type="button" onClick={() => decide(d, false)} className="grid h-8 w-8 place-items-center rounded-full border border-coral/50 text-coral hover:bg-coral/10" aria-label={`Reject ${d.title}`}>✕</button>
+                    <button type="button" onClick={() => decide(d, true)} className="grid h-8 w-8 place-items-center rounded-full border border-mint/50 text-mint hover:bg-mint/10" aria-label={`Approve ${d.title}`}>✓</button>
+                  </div>
+                ) : (
+                  <span className={`shrink-0 font-mono text-[11px] ${d.state === 'approved' ? 'text-mint' : 'text-muted'}`}>{d.state === 'approved' ? 'shipped ✓' : 'rejected'}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch gap-2">
+        <div className="ds-log min-h-24 overflow-hidden rounded-xl border border-line bg-black/30 p-2.5 font-mono text-[11px] leading-relaxed text-muted">
+          {ledger.map((l, i) => (
+            <p key={i} className={`truncate ${l.includes('✋') || l.includes('⏸') ? 'text-coral' : l.includes('✓') ? 'text-mint' : ''}`}>{l}</p>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={toggleKill}
+          aria-pressed={paused}
+          className={`flex w-24 flex-col items-center justify-center rounded-xl border text-xs font-bold transition ${paused ? 'border-coral bg-coral/20 text-coral' : 'border-coral/40 text-coral hover:bg-coral/10'}`}
+        >
+          <span className="text-2xl">{paused ? '▶' : '⏻'}</span>
+          {paused ? 'Resume' : 'Kill switch'}
+        </button>
       </div>
     </div>
   );
